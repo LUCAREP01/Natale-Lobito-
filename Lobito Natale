@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Per Lobito 🎄</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e3c2f, #0d1b15);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      padding: 28px 22px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    h1 {
+      font-size: 1.35rem;
+      line-height: 1.45;
+      margin-bottom: 20px;
+      color: #ffefc1;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .photo-wrapper {
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 24px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid #f5c26b;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .photo-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      position: relative;
+      min-height: 54px;
+    }
+    button {
+      padding: 14px 32px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    #btn-si {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      color: white;
+      box-shadow: 0 6px 20px rgba(46, 204, 113, 0.45);
+    }
+    #btn-si:hover { transform: scale(1.07); }
+    #btn-no {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      color: white;
+      box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+    }
+    #esito {
+      margin-top: 22px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #ffeaa7;
+      display: none;
+    }
+    #btn-whatsapp {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 13px 26px;
+      background: #25D366;
+      color: #fff;
+      font-weight: bold;
+      text-decoration: none;
+      border-radius: 50px;
+      box-shadow: 0 6px 18px rgba(37, 211, 102, 0.4);
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Ciao Lobito, il Natale si avvicina, questo è il 3° Natale che passiamo assieme. Ti va di fare l’albero con me? 🎄✨</h1>
+
+    <div class="photo-wrapper">
+      <img src="noi.jpg" alt="Noi due a cartone animato" />
+    </div>
+
+    <div class="buttons" id="btn-container">
+      <button id="btn-si" onclick="confermaScelta('SI')">Sì</button>
+      <button id="btn-no" onclick="gestisciNo()">No</button>
+    </div>
+
+    <div id="esito"></div>
+  </div>
+
+  <script>
+    const NUMERO_WHATSAPP = "393664954574";
+    let tentativiNo = 0;
+
+    window.onload = function() {
+      const salvata = localStorage.getItem("risposta_natale_lobito");
+      if (salvata) {
+        mostraSchermataFinale(salvata, false);
+      }
+    };
+
+    function gestisciNo() {
+      tentativiNo++;
+      const btnNo = document.getElementById('btn-no');
+      const btnSi = document.getElementById('btn-si');
+
+      if (tentativiNo < 4) {
+        const x = (Math.random() - 0.5) * 140;
+        const y = (Math.random() - 0.5) * 80;
+        btnNo.style.transform = `translate(${x}px, ${y}px)`;
+        btnSi.style.transform = `scale(${1 + tentativiNo * 0.15})`;
+      } else {
+        confermaScelta('NO');
+      }
+    }
+
+    function confermaScelta(scelta) {
+      localStorage.setItem("risposta_natale_lobito", scelta);
+      mostraSchermataFinale(scelta, true);
+    }
+
+    function mostraSchermataFinale(scelta, conCoriandoli) {
+      const container = document.getElementById('btn-container');
+      const esito = document.getElementById('esito');
+
+      container.style.display = 'none';
+      esito.style.display = 'block';
+
+      let testoSchermo = "";
+      let messaggioWA = "";
+
+      if (scelta === 'SI') {
+        testoSchermo = "Evviva! Prepariamo le luci e le palline! 🎄❤️✨";
+        messaggioWA = "Sì! Facciamo l'albero di Natale assieme! 🎄❤️✨";
+        if (conCoriandoli) {
+          confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+        }
+      } else {
+        testoSchermo = "Hai detto No... ma tanto lo facciamo lo stesso! 😉🎄";
+        messaggioWA = "Ho provato a dire No ma il pulsante scappava 😅🎄";
+      }
+
+      const linkWA = `https://wa.me/${393664954574}?text=${encodeURIComponent(messaggioWA)}`;
+      esito.innerHTML = `
+        <div>${testoSchermo}</div>
+        <a id="btn-whatsapp" href="${linkWA}" target="_blank">Invia risposta su WhatsApp 💬</a>
+      `;
+    }
+  </script>
+</body>
+</html>
