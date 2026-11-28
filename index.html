@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Per Lobito 🎄</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1f4d36, #0d2418 75%);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 215, 120, 0.35);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.4;
+      margin-bottom: 20px;
+      color: #fff8e7;
+    }
+    .img-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 215, 120, 0.65);
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 24px;
+      position: relative;
+    }
+    .img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .img-fallback {
+      display: none;
+      padding: 16px;
+      color: #ffd97d;
+      font-size: 0.95rem;
+    }
+    .buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      min-height: 64px;
+      position: relative;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 32px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #btn-si {
+      background: linear-gradient(135deg, #2ecc71, #1ea858);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(46, 204, 113, 0.35);
+    }
+    #btn-si:hover {
+      transform: scale(1.06);
+    }
+    #btn-no {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(231, 76, 60, 0.35);
+      position: relative;
+      z-index: 10;
+    }
+    .result {
+      margin-top: 22px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeIn 0.35s ease;
+    }
+    .result p {
+      font-size: 1.1rem;
+      line-height: 1.45;
+      color: #fff3c4;
+    }
+    .wa-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: #25d366;
+      color: #0b2415;
+      font-weight: 800;
+      padding: 14px 22px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(37, 211, 102, 0.35);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Ciao Lobito, il Natale si avvicina, questo è il 3° Natale che passiamo assieme. Ti va di fare l'albero con me? 🎄✨</h1>
+
+    <div class="img-box">
+      <img id="foto-noi" src="noi.jpg.JPG" alt="Noi due a cartone animato" onerror="this.style.display='none'; document.getElementById('fallback-msg').style.display='block';" />
+      <div id="fallback-msg" class="img-fallback">Noi due a cartone animato</div>
+    </div>
+
+    <div class="buttons" id="area-bottoni">
+      <button id="btn-si" type="button">Sì</button>
+      <button id="btn-no" type="button">No</button>
+    </div>
+
+    <div class="result" id="risultato">
+      <p id="testo-risposta"></p>
+      <a id="link-whatsapp" class="wa-btn" href="#" target="_blank" rel="noopener noreferrer">Invia risposta su WhatsApp 💬</a>
+    </div>
+  </div>
+
+  <script>
+    const NUMERO_WHATSAPP = "393664954574";
+    const btnSi = document.getElementById("btn-si");
+    const btnNo = document.getElementById("btn-no");
+    const risultato = document.getElementById("risultato");
+    const testoRisposta = document.getElementById("testo-risposta");
+    const linkWhatsapp = document.getElementById("link-whatsapp");
+
+    let fugheNo = 0;
+
+    function scappaNo() {
+      fugheNo++;
+      const maxX = Math.max(60, window.innerWidth - btnNo.offsetWidth - 30);
+      const maxY = Math.max(60, window.innerHeight - btnNo.offsetHeight - 30);
+      const randomX = Math.floor(Math.random() * maxX) + 15;
+      const randomY = Math.floor(Math.random() * maxY) + 15;
+
+      btnNo.style.position = "fixed";
+      btnNo.style.left = randomX + "px";
+      btnNo.style.top = randomY + "px";
+    }
+
+    btnNo.addEventListener("pointerenter", scappaNo);
+    btnNo.addEventListener("touchstart", function(e) {
+      e.preventDefault();
+      scappaNo();
+    }, { passive: false });
+
+    btnNo.addEventListener("click", function(e) {
+      e.preventDefault();
+      scappaNo();
+      if (fugheNo >= 4) {
+        mostraEsito("No", "Alla fine ho beccato il No... ma l'albero lo facciamo lo stesso! 🎄");
+      }
+    });
+
+    btnSi.addEventListener("click", function() {
+      btnNo.style.display = "none";
+      confetti({
+        particleCount: 110,
+        spread: 75,
+        origin: { y: 0.6 }
+      });
+      mostraEsito("Sì", "Sì!! Facciamo l'albero insieme, non vedo l'ora! 🎄❤️");
+    });
+
+    function mostraEsito(scelta, messaggioVisivo) {
+      testoRisposta.textContent = messaggioVisivo;
+      const testoWhatsApp = encodeURIComponent(
+        `Ciao! Ho aperto la pagina di Natale e la mia risposta è: ${scelta} 🎄`
+      );
+      linkWhatsapp.href = `https://wa.me/${NUMERO_WHATSAPP}?text=${testoWhatsApp}`;
+      risultato.style.display = "flex";
+    }
+  </script>
+</body>
+</html>
